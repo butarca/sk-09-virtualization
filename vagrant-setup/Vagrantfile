@@ -1,0 +1,32 @@
+Vagrant.configure("2") do |config|
+
+  config.vm.box = "bento/ubuntu-24.04"
+
+  config.vm.hostname = "ThreadIt"
+
+  config.vm.network "private_network", ip: "192.168.56.10"
+
+  config.vm.synced_folder "ThreadIt", "/var/www/threadit",
+    owner: "vagrant", group: "www-data",
+    mount_options: ["dmode=775", "fmode=664"]
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "ThreadIt-Server"
+    vb.memory = 4096
+    vb.cpus = 2
+  end
+
+  scripts = [
+    "00-base.sh",
+    "10-install-services.sh",
+    "20-configure-nginx-web.sh",
+    "30-configure-nginx-proxy.sh",
+    "40-configure-mariadb.sh",
+    "50-configure-redis.sh",
+    "60-configure-threadit.sh"
+  ]
+  
+  scripts.each do |script|
+    config.vm.provision "shell", path: "provisioning-scripts/#{script}"
+  end
+end
