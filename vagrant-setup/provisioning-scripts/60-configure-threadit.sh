@@ -32,12 +32,16 @@ sed -i \
   -e '/^env\[THREADIT_DB_USER\][[:space:]]*=/d' \
   -e '/^env\[THREADIT_DB_PASSWORD\][[:space:]]*=/d' \
   -e '/^env\[THREADIT_DB_NAME\][[:space:]]*=/d' \
+  -e '/^env\[THREADIT_REDIS_HOST\][[:space:]]*=/d' \
+  -e '/^env\[THREADIT_REDIS_PORT\][[:space:]]*=/d' \
   "$php_fpm_pool"
 cat >> "$php_fpm_pool" <<EOF
 env[THREADIT_DB_HOST] = 127.0.0.1
 env[THREADIT_DB_USER] = threadit_app
 env[THREADIT_DB_PASSWORD] = ${db_password}
 env[THREADIT_DB_NAME] = threadit
+env[THREADIT_REDIS_HOST] = 127.0.0.1
+env[THREADIT_REDIS_PORT] = 6379
 EOF
 chown root:root "$php_fpm_pool"
 chmod 0600 "$php_fpm_pool"

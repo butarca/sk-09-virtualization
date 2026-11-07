@@ -1,10 +1,17 @@
 <?php
 
 require_once("model/DBInit.php");
+require_once("model/RedisCache.php");
 
 class Comment {
 
     public static function getCommentsByThreadId($thread_id) {
+        $cacheKey = RedisCache::commentsKey($thread_id);
+        $cached = RedisCache::get($cacheKey);
+        if ($cached !== null) {
+            return $cached;
+        }
+
         $db = DBInit::getInstance();
         $stmt = $db->prepare("SELECT comments.*, users.username AS author_username,
                 /*COALESCE((SELECT SUM(value) FROM comment_votes WHERE comment_votes.comment_id = comments.id), 0) AS vote_total,*/
@@ -15,7 +22,9 @@ class Comment {
             WHERE comments.thread_id = :thread_id
             ORDER BY created_at ASC");
         $stmt->execute(array(":thread_id" => $thread_id));
-        return $stmt->fetchAll();
+        $comments = $stmt->fetchAll();
+        RedisCache::set($cacheKey, $comments, 30);
+        return $comments;
     }
 
     public static function createComment($content, $user_id, $thread_id) {
@@ -26,6 +35,7 @@ class Comment {
             ":user_id" => $user_id,
             ":thread_id" => $thread_id
         ));
+        RedisCache::invalidateComments($thread_id);
         return self::getCommentById($db->lastInsertId());
     }
 
@@ -59,14 +69,23 @@ class Comment {
         }
 
         $db = DBInit::getInstance();
-        $stmt = $db->prepare("SELECT id, value FROM comment_votes WHERE comment_id = :comment_id AND user_id = :user_id");
+        $stmt = $db->prepare("SELECT comments.thread_id, comment_votes.id, comment_votes.value
+            FROM comments
+            LEFT JOIN comment_votes
+                ON comment_votes.comment_id = comments.id
+                AND comment_votes.user_id = :user_id
+            WHERE comments.id = :comment_id");
         $stmt->execute(array(
-            ":comment_id" => $comment_id,
-            ":user_id" => $user_id
+            ":user_id" => $user_id,
+            ":comment_id" => $comment_id
         ));
         $existing = $stmt->fetch();
 
-        if ($existing) {
+        if (!$existing) {
+            return;
+        }
+
+        if ($existing["id"] !== null) {
             if ((int)$existing["value"] === $value) {
                 $delete = $db->prepare("DELETE FROM comment_votes WHERE id = :id");
                 $delete->execute(array(":id" => $existing["id"]));
@@ -85,11 +104,14 @@ class Comment {
                 ":value" => $value
             ));
         }
+
+        RedisCache::invalidateComments($existing["thread_id"]);
     }
 
-    public static function deleteComment($id) {
+    public static function deleteComment($id, $thread_id) {
         $db = DBInit::getInstance();
         $stmt = $db->prepare("DELETE FROM comments WHERE id = :id");
         $stmt->execute(array(":id" => $id));
+        RedisCache::invalidateComments($thread_id);
     }
 }

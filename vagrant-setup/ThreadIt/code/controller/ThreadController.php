@@ -131,7 +131,7 @@ class ThreadController {
             return;
         }
 
-        Comment::deleteComment($comment_id);
+        Comment::deleteComment($comment_id, $comment['thread_id']);
         ViewHelper::redirect(BASE_URL . "thread/show?id=" . $thread_id);
     }
 

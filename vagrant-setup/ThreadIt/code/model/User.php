@@ -1,6 +1,7 @@
 <?php
 
 require_once("model/DBInit.php");
+require_once("model/RedisCache.php");
 
 class User {
 
@@ -49,6 +50,7 @@ class User {
         $db = DBInit::getInstance();
         $stmt = $db->prepare("DELETE FROM users WHERE id = :id");
         $stmt->execute(array(":id" => $id));
+        RedisCache::invalidateAllThreadData();
     }
 
     public static function updateUser($id, $username, $email, $password) {
@@ -60,16 +62,21 @@ class User {
             ":password" => password_hash($password, PASSWORD_DEFAULT),
             ":id" => $id
         ));
+        RedisCache::invalidateAllThreadData();
     }
 
     public static function updateUserProfile($id, $username, $email) {
         $db = DBInit::getInstance();
         $stmt = $db->prepare("UPDATE users SET username = :username, email = :email WHERE id = :id");
-        return $stmt->execute(array(
+        $updated = $stmt->execute(array(
             ":username" => $username,
             ":email" => $email,
             ":id" => $id
         ));
+        if ($updated) {
+            RedisCache::invalidateAllThreadData();
+        }
+        return $updated;
     }
 
     public static function updateUserPassword($id, $currentPassword, $newPassword, $confirmPassword) {
@@ -101,6 +108,10 @@ class User {
     public static function deleteUserById($id) {
         $db = DBInit::getInstance();
         $stmt = $db->prepare("DELETE FROM users WHERE id = :id");
-        return $stmt->execute(array(":id" => $id));
+        $deleted = $stmt->execute(array(":id" => $id));
+        if ($deleted) {
+            RedisCache::invalidateAllThreadData();
+        }
+        return $deleted;
     }
 }
