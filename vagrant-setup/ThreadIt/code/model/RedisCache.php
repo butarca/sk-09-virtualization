@@ -24,8 +24,12 @@ class RedisCache {
         $port = (int)(getenv("THREADIT_REDIS_PORT") ?: 6379);
         $client = new Redis();
 
+        $password = getenv("THREADIT_REDIS_PASSWORD") ?: "";
+
         try {
-            if (!$client->connect($host, $port, 0.5)) {
+            // old: if (!$client->connect($host, $port, 0.5)) {
+            if (!$client->connect($host, $port, 0.5)
+                || ($password !== "" && !$client->auth($password))) {
                 error_log("[ThreadIt Redis cache] Could not connect to Redis at {$host}:{$port}.");
                 self::$connectionFailed = true;
                 return null;
