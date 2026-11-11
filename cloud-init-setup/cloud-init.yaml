@@ -1,23 +1,19 @@
 #cloud-config
+# Local usage:
+# multipass launch 24.04 --name threadit --memory 4G --cpus 2 --cloud-init cloud-init-setup/cloud-init.yaml --mount "<full path to sk-09-virtualization>:/opt/sk-09"
+
+hostname: ThreadIt
+manage_etc_hosts: true
 
 package_update: true
 
 packages:
-  - nginx
-
-write_files:
-  - path: /var/www/html/index.html
-    content: |
-      <html>
-        <head>
-          <title>Cloud-init Test</title>
-        </head>
-        <body>
-          <h1>Cloud-init is working!</h1>
-          <p>Nginx was installed automatically.</p>
-        </body>
-      </html>
+  - git
 
 runcmd:
-  - systemctl enable nginx
-  - systemctl restart nginx
+  # --mount is applied after boot, so wait until the repo folder appears
+  - set -e
+  - for i in $(seq 1 150); do [ -f /opt/sk-09/cloud-init-setup/provisioning-scripts/60-configure-threadit.sh ] && break; sleep 2; done
+  - test -f /opt/sk-09/cloud-init-setup/provisioning-scripts/60-configure-threadit.sh
+  - mkdir -p /var/www && ln -sfn /opt/sk-09/vagrant-setup/ThreadIt /var/www/threadit
+  - for s in /opt/sk-09/cloud-init-setup/provisioning-scripts/*.sh; do bash "$s"; done
