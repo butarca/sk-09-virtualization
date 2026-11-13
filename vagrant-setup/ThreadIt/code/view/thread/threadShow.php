@@ -6,12 +6,12 @@
                 <span class="badge" data-thread-vote-plus-badge>+ <?= (int)($thread['vote_plus'] ?? 0) ?></span>
                 <span class="badge" data-thread-vote-minus-badge>- <?= (int)($thread['vote_minus'] ?? 0) ?></span>
                 <?php if (isset($_SESSION["user"])): ?>
-                <form action="<?= BASE_URL ?>thread/ajax/vote" method="post" class="d-inline-flex gap-1 ms-2 js-thread-vote" data-thread-vote-form>
+                <form action="<?= BASE_URL ?>thread/vote" method="post" class="d-inline-flex gap-1 ms-2 js-thread-vote" data-thread-vote-form>
                         <input type="hidden" name="thread_id" value="<?= (int)$thread['id'] ?>">
                         <input type="hidden" name="vote" value="1">
                         <button type="submit" class="btn btn-sm btn-outline-success<?= isset($thread_vote) && $thread_vote === 1 ? ' active' : '' ?> js-thread-vote-btn" data-thread-vote-button="1"><i class="bi bi-hand-thumbs-up"></i></button>
                 </form>
-                <form action="<?= BASE_URL ?>thread/ajax/vote" method="post" class="d-inline-flex gap-1 js-thread-vote" data-thread-vote-form>
+                <form action="<?= BASE_URL ?>thread/vote" method="post" class="d-inline-flex gap-1 js-thread-vote" data-thread-vote-form>
                     <input type="hidden" name="thread_id" value="<?= (int)$thread['id'] ?>">
                     <input type="hidden" name="vote" value="-1">
                     <button type="submit" class="btn btn-sm btn-outline-danger<?= isset($thread_vote) && $thread_vote === -1 ? ' active' : '' ?> js-thread-vote-btn" data-thread-vote-button="-1"><i class="bi bi-hand-thumbs-down"></i></button>
@@ -49,7 +49,7 @@
                 <?php if (!empty($error)): ?>
                     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error) ?></div>
                 <?php endif; ?>
-                <form action="<?= BASE_URL ?>thread/ajax/comment/create" method="post" data-comment-form novalidate>
+                <form action="<?= BASE_URL ?>thread/comment/create" method="post" data-comment-form novalidate>
                     <input type="hidden" name="thread_id" value="<?= (int)$thread['id'] ?>">
                     <div class="mb-3">
                         <textarea class="form-control" name="content" rows="4" required placeholder="Write your comment..."><?= isset($commentContent) ? htmlspecialchars($commentContent) : '' ?></textarea>

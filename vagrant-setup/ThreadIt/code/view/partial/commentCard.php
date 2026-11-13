@@ -10,7 +10,7 @@
         </span>
         <?php if (isset($_SESSION["user"])): ?>
             <div class="d-flex gap-1">
-                <form action="<?= BASE_URL ?>thread/ajax/comment/vote" method="post" class="d-inline-flex gap-1 js-comment-vote">
+                <form action="<?= BASE_URL ?>thread/comment/vote" method="post" class="d-inline-flex gap-1 js-comment-vote">
                     <input type="hidden" name="thread_id" value="<?= (int)$comment['thread_id'] ?>">
                     <input type="hidden" name="comment_id" value="<?= (int)$comment['id'] ?>">
                     <input type="hidden" name="vote" value="1">
@@ -18,7 +18,7 @@
                         <i class="bi bi-hand-thumbs-up"></i>
                     </button>
                 </form>
-                <form action="<?= BASE_URL ?>thread/ajax/comment/vote" method="post" class="d-inline-flex gap-1 js-comment-vote">
+                <form action="<?= BASE_URL ?>thread/comment/vote" method="post" class="d-inline-flex gap-1 js-comment-vote">
                     <input type="hidden" name="thread_id" value="<?= (int)$comment['thread_id'] ?>">
                     <input type="hidden" name="comment_id" value="<?= (int)$comment['id'] ?>">
                     <input type="hidden" name="vote" value="-1">

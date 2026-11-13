@@ -9,6 +9,13 @@ package_update: true
 
 packages:
   - git
+  # Services can also be installed here instead of by 10-install-services.sh:
+  # - nginx
+  # - mariadb-server
+  # - redis-server
+  # - php-fpm
+  # - php-mysql
+  # - php-redis
 
 runcmd:
   # --mount is applied after boot, so wait until the repo folder appears
