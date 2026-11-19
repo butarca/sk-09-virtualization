@@ -82,4 +82,3 @@ Both versions run the same app. Videos of registering, logging in, creating a th
 - The HTTPS certificate is self-signed, so browsers show a warning. A valid certificate needs a public DNS name, for example Let's Encrypt.
 - On this VirtualBox 7.2 host the first boot sometimes hangs before SSH comes up. `VBoxManage controlvm ThreadIt-Server reset` fixes it.
 - There is no metrics stack, only logs.
-- cloud-init runs once, on first boot.
