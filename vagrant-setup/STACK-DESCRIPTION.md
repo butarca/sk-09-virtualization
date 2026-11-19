@@ -24,14 +24,14 @@ All services run inside the same VM:
 
 ```text
 Browser
-  -> front Nginx (VM port 80)
+  -> front Nginx (VM ports 80 and 443, TLS)
   -> web Nginx (127.0.0.1:8080)
   -> PHP-FPM (Unix socket)
   -> MariaDB (127.0.0.1:3306) and Redis (127.0.0.1:6379)
 ```
 
-- **Front Nginx** is the regular system service, listening on port 80. It
-  proxies HTTP requests to the second Nginx instance.
+- **Front Nginx** is the regular system service. It redirects port 80 to 443,
+  terminates TLS on port 443 and proxies requests to the second Nginx instance.
 - **Web Nginx** is a separate systemd service with its own configuration,
   process ID, and logs. It listens only on `127.0.0.1:8080`, serves files from
   `/var/www/threadit/code`, and forwards PHP front-controller requests to
@@ -41,10 +41,10 @@ Browser
 - **MariaDB** stores application data. It binds to loopback, so the app
   accesses it locally rather than exposing the database port to the host.
 - **Redis** is a local cache service bound to loopback with protected mode
-  enabled. The browser does not connect directly to Redis or MariaDB.
+  and a generated password. The browser does not connect directly to Redis or MariaDB.
 
 The VM's private address makes the web service available to the host at
-`http://192.168.56.10`. The database and Redis listeners remain local to the
+`https://192.168.56.10`. The database and Redis listeners remain local to the
 guest.
 
 ## Provisioning sequence
@@ -66,6 +66,11 @@ Vagrant invokes the shell scripts in this order:
 7. `provisioning-scripts/60-configure-threadit.sh` configures the application's
    MariaDB credentials and PHP-FPM environment, creates the application
    database/user, imports the schema once, and restarts PHP-FPM.
+8. `provisioning-scripts/70-security.sh` enables `ufw` (SSH, 80, 443), creates a
+   self-signed certificate and switches the front Nginx to HTTPS with an HTTP
+   redirect, and sets a generated Redis password that is passed to PHP-FPM as
+   `THREADIT_REDIS_PASSWORD`. The certificate is in `/etc/ssl/threadit/`, the
+   password in `/etc/threadit/redis-password`.
 
 The individual scripts can be run again with `vagrant provision`; the database
 schema marker prevents the initial schema import from being repeated. The
@@ -88,9 +93,8 @@ VM's MariaDB database. To load the optional demo records manually, run from
 vagrant ssh -c "sudo mysql threadit < /var/www/threadit/sql/demoData.sql"
 ```
 
-Redis is currently an unauthenticated, loopback-only service intended for this
-single-VM development environment. The app uses it for cache data, not as a
-database or session store. For a multi-VM or production deployment, service
-networking, authentication, secret management, backups, TLS, and access
-controls would need to be designed for that environment rather than reusing
-these local development settings.
+Redis is a loopback-only service protected by a generated password. The app
+uses it for cache data, not as a database or session store. The HTTPS
+certificate is self-signed, so browsers warn. For a multi-VM or production
+deployment, service networking, secret management, backups, a certificate
+from a real CA and access controls would need to be designed separately.
