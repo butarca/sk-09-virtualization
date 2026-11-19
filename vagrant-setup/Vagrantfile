@@ -23,7 +23,8 @@ Vagrant.configure("2") do |config|
     "30-configure-nginx-proxy.sh",
     "40-configure-mariadb.sh",
     "50-configure-redis.sh",
-    "60-configure-threadit.sh"
+    "60-configure-threadit.sh",
+    "70-security.sh"
   ]
   
   scripts.each do |script|

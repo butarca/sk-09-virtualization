@@ -1,9 +1,18 @@
 #cloud-config
 # Local usage:
-# multipass launch 24.04 --name threadit --memory 4G --cpus 2 --cloud-init cloud-init-setup/cloud-init.yaml --mount "<full path to sk-09-virtualization>:/opt/sk-09"
+# multipass launch 24.04 --name threadit --memory 4G --cpus 2 --cloud-init cloud-init-setup/cloud-init.yaml &
+# multipass mount "<full path to sk-09-virtualization>" threadit:/opt/sk-09   (launch applies --mount only after cloud-init ends, so mount separately)
 
 hostname: ThreadIt
 manage_etc_hosts: true
+
+apt:
+  primary:
+    - arches: [default]
+      uri: http://si.archive.ubuntu.com/ubuntu
+  conf: |
+    Acquire::ForceIPv4 "true";
+    Acquire::Retries "5";
 
 package_update: true
 

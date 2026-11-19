@@ -21,7 +21,8 @@ http {
     include /etc/nginx/mime.types;
     default_type application/octet-stream;
     access_log /var/log/nginx-web/access.log;
-    sendfile on;
+    # sendfile fails on VirtualBox shared folders (vboxsf), static files come back empty
+    sendfile off;
     keepalive_timeout 65;
 
     server {

@@ -1,7 +1,7 @@
 # cloud-init stack
 
 This document covers only what differs in the cloud-init version. The services,
-request flow, provisioning scripts `00`–`60`, credentials, and application are
+request flow, provisioning scripts `00`–`70`, credentials, and application are
 described in [vagrant-setup/STACK-DESCRIPTION.md](../vagrant-setup/STACK-DESCRIPTION.md)
 and [vagrant-setup/ThreadIt/APP-DESCRIPTION.md](../vagrant-setup/ThreadIt/APP-DESCRIPTION.md).
 
@@ -11,11 +11,13 @@ and [vagrant-setup/ThreadIt/APP-DESCRIPTION.md](../vagrant-setup/ThreadIt/APP-DE
 
 ```sh
 multipass launch 24.04 --name threadit --memory 4G --cpus 2 \
-  --cloud-init cloud-init-setup/cloud-init.yaml \
-  --mount "<full path to sk-09-virtualization>:/opt/sk-09"
+  --cloud-init cloud-init-setup/cloud-init.yaml &
+multipass mount "<full path to sk-09-virtualization>" threadit:/opt/sk-09
+wait
 ```
 
-The repository is mounted at `/opt/sk-09`. The mount is applied after boot, so
+The repository is mounted at `/opt/sk-09`. `launch --mount` is applied only
+after cloud-init ends, so the mount is a separate command and
 `runcmd` waits up to 300 seconds for
 `/opt/sk-09/cloud-init-setup/provisioning-scripts/60-configure-threadit.sh`.
 The repository is private, so the VM does not clone it.
@@ -28,8 +30,7 @@ The repository is private, so the VM does not clone it.
 2. Creates `/var/www` and links `/var/www/threadit` to `/opt/sk-09/vagrant-setup/ThreadIt`.
 3. Runs every script in `cloud-init-setup/provisioning-scripts/` in name order with `bash`.
 
-Scripts `00`–`60` are copies of the Vagrant scripts. Script `70` exists only
-here. Cloud-init runs the sequence once, on first boot.
+Scripts `00`–`70` are copies of the Vagrant scripts. Cloud-init runs the sequence once, on first boot.
 
 ## Script 70: security
 
@@ -48,7 +49,6 @@ here. Cloud-init runs the sequence once, on first boot.
 - Repository comes from Multipass `--mount`, not a Vagrant synced folder. No `dmode`/`fmode`.
 - Address from DHCP. Use `multipass info threadit`.
 - Runs once. To provision again, delete and recreate the VM.
-- Script 70 is not in the Vagrant stack.
 
 ## Checking
 
